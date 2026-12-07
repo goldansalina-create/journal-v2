@@ -1,0 +1,2591 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0e0f12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>My Journal — Trading Diary (ICT / Smart Money)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e0f12;
+  --bg-elevated: #14161a;
+  --bg-card: #181a1f;
+  --bg-hover: #1e2128;
+  --border: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.12);
+  --text: #e8eaed;
+  --text-secondary: #9aa0a6;
+  --text-muted: #6b7280;
+  --accent: #5b8def;
+  --accent-soft: rgba(91,141,239,0.15);
+  --green: #34d399;
+  --green-soft: rgba(52,211,153,0.15);
+  --red: #f87171;
+  --red-soft: rgba(248,113,113,0.15);
+  --yellow: #fbbf24;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --sidebar-w: 280px;
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea, select { font-family: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+input, textarea { background: transparent; border: none; outline: none; }
+a { color: var(--accent); text-decoration: none; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+.app {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+}
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  background: var(--bg-elevated);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+}
+.sidebar-header {
+  padding: 16px 14px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.workspace-name {
+  font-size: 15px;
+  font-weight: 600;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  cursor: text;
+  outline: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.workspace-name:hover, .workspace-name:focus { background: var(--bg-hover); }
+.sidebar-search {
+  margin: 10px 12px 6px;
+  position: relative;
+}
+.sidebar-search input {
+  width: 100%;
+  padding: 8px 12px 8px 34px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--text);
+}
+.sidebar-search input::placeholder { color: var(--text-muted); }
+.sidebar-search svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 15px;
+  height: 15px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.topics-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 8px 12px;
+}
+.topic-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  transition: background 0.12s, color 0.12s;
+  position: relative;
+}
+.topic-item:hover { background: var(--bg-hover); color: var(--text); }
+.topic-item.active { background: var(--accent-soft); color: var(--text); }
+.topic-emoji {
+  font-size: 16px;
+  width: 22px;
+  text-align: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  line-height: 1.2;
+}
+.topic-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.topic-count {
+  font-size: 11px;
+  color: var(--text-muted);
+  background: rgba(255,255,255,0.06);
+  padding: 1px 6px;
+  border-radius: 10px;
+  min-width: 18px;
+  text-align: center;
+}
+.topic-actions {
+  display: none;
+  gap: 2px;
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.topic-item:hover .topic-actions { display: flex; }
+.topic-item:hover .topic-count { display: none; }
+.topic-actions button {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+.topic-actions button:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+.btn-new-topic {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 16px);
+  margin: 4px 8px 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--text-muted);
+  border: 1px dashed var(--border);
+  transition: all 0.12s;
+}
+.btn-new-topic:hover { color: var(--text); border-color: var(--border-strong); background: var(--bg-hover); }
+.sidebar-footer {
+  padding: 10px 12px 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.sidebar-link:hover { background: var(--bg-hover); color: var(--text); }
+.sidebar-link svg { width: 15px; height: 15px; opacity: 0.8; }
+.pwa-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 6px 10px 2px;
+  line-height: 1.4;
+}
+
+/* Main */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+.main-header {
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  flex-shrink: 0;
+}
+.main-header h1 {
+  font-size: 18px;
+  font-weight: 600;
+  flex: 1;
+}
+.main-header .actions { display: flex; gap: 8px; align-items: center; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.12s;
+  border: 1px solid transparent;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: var(--border);
+}
+.btn-ghost:hover { background: var(--bg-hover); color: var(--text); }
+.btn-danger { color: var(--red); }
+.btn-danger:hover { background: var(--red-soft); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px 40px;
+}
+
+/* Cards & lists */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  transition: border-color 0.15s;
+}
+.card:hover { border-color: var(--border-strong); }
+.card-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.card-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: var(--mono);
+}
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+.empty-state .emoji { font-size: 40px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; margin-bottom: 16px; }
+
+/* Goals */
+.week-card {
+  cursor: pointer;
+}
+.progress-wrap {
+  margin-top: 12px;
+}
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  font-family: var(--mono);
+}
+.progress-bar {
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.35s ease, background 0.35s ease;
+  background: var(--green);
+}
+.progress-fill.negative { background: var(--red); }
+.progress-fill.neutral { background: var(--accent); }
+.days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+}
+.day-cell {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 8px;
+  text-align: center;
+}
+.day-cell .day-name {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.day-cell input[type="number"] {
+  width: 100%;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 4px;
+  background: var(--bg-elevated);
+  border-radius: 4px;
+  border: 1px solid transparent;
+}
+.day-cell input[type="number"]:focus { border-color: var(--accent); }
+.day-cell textarea {
+  width: 100%;
+  margin-top: 6px;
+  font-size: 11px;
+  resize: none;
+  min-height: 36px;
+  color: var(--text-secondary);
+  background: transparent;
+}
+.week-header-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin-bottom: 16px;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.form-group label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.form-group input, .form-group select, .form-group textarea {
+  padding: 8px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: var(--accent);
+}
+
+/* Calendar */
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.calendar-nav h2 {
+  font-size: 17px;
+  font-weight: 600;
+  min-width: 180px;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.cal-weekday {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 8px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.cal-day {
+  aspect-ratio: 1;
+  min-height: 72px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.12s, background 0.12s;
+  position: relative;
+}
+.cal-day:hover { border-color: var(--border-strong); background: var(--bg-hover); }
+.cal-day.other-month { opacity: 0.35; }
+.cal-day.today { border-color: var(--accent); }
+.cal-day.has-entries { border-color: rgba(91,141,239,0.4); }
+.cal-day-num {
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.cal-indicators {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-top: auto;
+}
+.cal-ind {
+  font-size: 9px;
+  font-family: var(--mono);
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.08);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cal-ind.win { background: var(--green-soft); color: var(--green); }
+.cal-ind.loss { background: var(--red-soft); color: var(--red); }
+.cal-ind.be { background: rgba(251,191,36,0.15); color: var(--yellow); }
+
+/* Editor */
+.editor-page {
+  max-width: 900px;
+  margin: 0 auto;
+}
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+.editor-title {
+  font-size: 22px;
+  font-weight: 600;
+  width: 100%;
+  padding: 8px 0;
+  border-bottom: 1px solid transparent;
+  margin-bottom: 8px;
+}
+.editor-title:focus { border-bottom-color: var(--border); }
+.editor-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.editor-body {
+  min-height: 280px;
+  padding: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 14.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  outline: none;
+}
+.editor-body:focus { border-color: var(--border-strong); }
+.editor-body:empty:before {
+  content: attr(data-placeholder);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.images-zone {
+  margin-top: 16px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.images-zone.dragover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.images-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.img-thumb {
+  position: relative;
+  aspect-ratio: 16/10;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  cursor: zoom-in;
+  background: var(--bg);
+}
+.img-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.img-thumb .img-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.7);
+  color: #fff;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.img-thumb:hover .img-remove { opacity: 1; }
+
+/* Trades list in day */
+.trades-list { margin-bottom: 20px; }
+.trade-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.trade-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.trade-header input, .trade-header select {
+  padding: 6px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--mono);
+}
+.badge.win { background: var(--green-soft); color: var(--green); }
+.badge.loss { background: var(--red-soft); color: var(--red); }
+.badge.be { background: rgba(251,191,36,0.15); color: var(--yellow); }
+.badge.notrade { background: rgba(255,255,255,0.08); color: var(--text-muted); }
+
+/* Archive folders */
+.folders-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.folder-tab {
+  flex: 1;
+  padding: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.12s;
+}
+.folder-tab:hover { border-color: var(--border-strong); }
+.folder-tab.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.folder-tab .count {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Templates */
+.templates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.template-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  cursor: pointer;
+}
+.template-card:hover { border-color: var(--border-strong); }
+.template-card h3 { font-size: 14px; margin-bottom: 6px; }
+.template-card p {
+  font-size: 12px;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.modal {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 20px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+.modal h2 {
+  font-size: 17px;
+  margin-bottom: 16px;
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  max-height: 200px;
+  overflow-y: auto;
+  margin: 12px 0;
+}
+.emoji-grid button {
+  font-size: 22px;
+  padding: 6px;
+  border-radius: 6px;
+}
+.emoji-grid button:hover, .emoji-grid button.selected {
+  background: var(--accent-soft);
+}
+
+/* Fullscreen image viewer */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.92);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.lightbox.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.lightbox img {
+  max-width: 95vw;
+  max-height: 90vh;
+  object-fit: contain;
+  border-radius: 4px;
+  transition: transform 0.2s;
+  cursor: grab;
+}
+.lightbox .close-lb {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  font-size: 28px;
+  color: #fff;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+}
+.lightbox .close-lb:hover { background: rgba(255,255,255,0.2); }
+
+/* Docs list */
+.docs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.doc-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color 0.12s;
+}
+.doc-item:hover { border-color: var(--border-strong); }
+.doc-item .doc-title { flex: 1; font-weight: 500; font-size: 14px; }
+.doc-item .doc-date { font-size: 12px; color: var(--text-muted); font-family: var(--mono); }
+
+/* Utility */
+.hidden { display: none !important; }
+.flex { display: flex; }
+.gap-8 { gap: 8px; }
+.mt-12 { margin-top: 12px; }
+.mb-16 { margin-bottom: 16px; }
+.text-muted { color: var(--text-muted); }
+.text-sm { font-size: 13px; }
+.mono { font-family: var(--mono); }
+
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 100;
+    transform: translateX(-100%);
+    transition: transform 0.25s;
+  }
+  .sidebar.open { transform: translateX(0); }
+  .days-grid { grid-template-columns: repeat(2, 1fr); }
+  .cal-day { min-height: 56px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="workspace-name" id="workspaceName" contenteditable="true" spellcheck="false">My Journal</div>
+    </div>
+    <div class="sidebar-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" id="globalSearch" placeholder="Поиск по дневнику…">
+    </div>
+    <div class="topics-list" id="topicsList"></div>
+    <button class="btn-new-topic" id="btnNewTopic">+ Новая подтема</button>
+    <div class="sidebar-footer">
+      <div class="sidebar-link" id="navTemplates">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+        Шаблоны
+      </div>
+      <div class="sidebar-link" id="btnExport">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export JSON
+      </div>
+      <div class="sidebar-link" id="btnImport">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Import JSON
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+      <div class="pwa-hint" id="pwaHint">
+        Установка: в Chrome/Edge — «Установить приложение» в меню; на iOS — «На экран „Домой“».
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="main-header" id="mainHeader">
+      <h1 id="mainTitle">Выберите подтему</h1>
+      <div class="actions" id="mainActions"></div>
+    </div>
+    <div class="main-content" id="mainContent">
+      <div class="empty-state">
+        <div class="emoji">📒</div>
+        <p>Выберите подтему слева или создайте новую</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="close-lb" id="closeLightbox">×</button>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<script>
+/* ============================================================
+   TRADING JOURNAL — Single-file ICT / Smart Money Diary
+   ============================================================ */
+
+const LS_KEY = 'ict_trading_journal_v1';
+const IDB_NAME = 'TradingJournalDB';
+const IDB_VERSION = 1;
+const IDB_STORE = 'journal';
+const IDB_STATE_KEY = 'state';
+const SAVE_DEBOUNCE_MS = 350;
+
+const EMOJIS = ['🎯','🌍','⚡','📘','📈','📅','💡','🔥','📊','🧠','✅','❌','📝','🔍','💰','🏆','📌','⭐','🚀','💎','📉','🔔','🗂️','🧩','⚙️','🕒','📍','🔑','💬','📎'];
+
+const DEFAULT_TOPICS = [
+  { id: 'goals', emoji: '🎯', name: 'Goals', system: true, type: 'goals' },
+  { id: 'htf', emoji: '🌍', name: 'HTF Full Analyses', system: true, type: 'docs' },
+  { id: 'ltf', emoji: '⚡', name: 'LTF Daily Strategies (OTE)', system: true, type: 'calendar' },
+  { id: 'playbook', emoji: '📘', name: '02 - PLAYBOOK', system: true, type: 'docs' },
+  { id: 'archive', emoji: '📈', name: '03 - CHART ARCHIVE', system: true, type: 'archive' },
+  { id: 'weekly', emoji: '📅', name: '04 - WEEKLY REVIEWS', system: true, type: 'weekly' }
+];
+
+const DEFAULT_TEMPLATES = [
+  {
+    id: 'tpl_dtp',
+    name: 'Daily Trading Plan (DTP)',
+    body: `## Daily Trading Plan
+
+### Pre-Market
+- [ ] Проверить важные новости (±15 мин от открытия / ключевых сессий)
+- [ ] Лимит риска на сделку: 1%
+- [ ] Дневной лимит: 2% или 2 стопа подряд
+- [ ] Запрет двигать стоп в сторону увеличения риска
+
+### Bias / Scenario
+**HTF Bias:** 
+**Ключевые уровни (BSL / SSL):** 
+**POI / OTE зона:** 
+
+### Сценарии
+1. **Bullish scenario:** 
+2. **Bearish scenario:** 
+3. **Invalidation:** 
+
+### Risk Management
+- Размер позиции: 
+- Max R на день: 
+
+### Notes
+`
+  },
+  {
+    id: 'tpl_eod',
+    name: 'END OF DAY REVIEW',
+    body: `## End of Day Review
+
+**Дата:** 
+**Актив(ы):** 
+
+### Что сработало
+- 
+
+### Ошибки / отклонения от плана
+- 
+
+### Скриншоты «До / После»
+(вставьте изображения)
+
+### Уроки на завтра
+- 
+
+### P&L дня: 
+`
+  },
+  {
+    id: 'tpl_setup',
+    name: 'HTF / LTF Разбор сетапа',
+    body: `## Разбор сетапа
+
+**Тикер:** 
+**Дата / Время:** 
+
+### Контекст HTF
+- Структура: 
+- Ликвидность (BSL / SSL): 
+- POI / Order Block / FVG: 
+
+### LTF Trigger
+- Таймфрейм входа: 
+- Триггер: 
+- OTE / Entry: 
+- Stop Loss: 
+- Target(s): 
+
+### Исполнение
+- Результат: TP / SL / BE
+- R-multiple: 
+
+### Выводы
+- 
+`
+  }
+];
+
+/* ---------- State ---------- */
+let state = {
+  workspaceName: 'My Journal',
+  topics: [],
+  goals: {},          // weekId -> { target, unit, days: { mon: {value, note}, ... } }
+  calendar: {},       // dateKey YYYY-MM-DD -> { trades: [...] }
+  docs: {},           // topicId -> [ { id, title, date, tags, body, images, created } ]
+  archive: { failed: [], best: [] },
+  weekly: [],         // [ { id, title, start, end, body, images, created } ]
+  templates: [],
+  activeTopicId: null,
+  view: null,         // 'list' | 'editor' | 'day' | 'week' | 'templates' | 'search'
+  editorContext: null,
+  calMonth: null,     // Date for calendar month
+  archiveFolder: 'failed',
+  searchQuery: ''
+};
+
+/* ---------- Utils ---------- */
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function localDateKey(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function parseLocalDate(key) {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function formatDate(d, short = false) {
+  if (typeof d === 'string') d = parseLocalDate(d);
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const yy = String(d.getFullYear()).slice(-2);
+  return short ? `${dd}.${mm}.${yy}` : `${dd}.${mm}.${d.getFullYear()}`;
+}
+
+function getMonday(d) {
+  const date = new Date(d);
+  const day = date.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  date.setDate(date.getDate() + diff);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
+function getWeekId(d) {
+  const mon = getMonday(d);
+  return localDateKey(mon);
+}
+
+function getWeekRange(weekId) {
+  const mon = parseLocalDate(weekId);
+  const fri = new Date(mon);
+  fri.setDate(mon.getDate() + 4);
+  return { mon, fri, startKey: localDateKey(mon), endKey: localDateKey(fri) };
+}
+
+/* ---------- IndexedDB layer ---------- */
+let dbPromise = null;
+let saveTimer = null;
+let saveInFlight = null;
+let pendingSave = false;
+let idbAvailable = true;
+
+function openDB() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    if (!window.indexedDB) {
+      idbAvailable = false;
+      reject(new Error('IndexedDB not supported'));
+      return;
+    }
+    const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+    req.onerror = () => {
+      idbAvailable = false;
+      reject(req.error || new Error('IndexedDB open failed'));
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) {
+        db.createObjectStore(IDB_STORE);
+      }
+    };
+  });
+  return dbPromise;
+}
+
+function idbGet(key) {
+  return openDB().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, 'readonly');
+    const store = tx.objectStore(IDB_STORE);
+    const req = store.get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  }));
+}
+
+function idbPut(key, value) {
+  return openDB().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    const store = tx.objectStore(IDB_STORE);
+    store.put(value, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error || new Error('IDB put failed'));
+    tx.onabort = () => reject(tx.error || new Error('IDB put aborted'));
+  }));
+}
+
+function buildPayload() {
+  return {
+    workspaceName: state.workspaceName,
+    topics: state.topics,
+    goals: state.goals,
+    calendar: state.calendar,
+    docs: state.docs,
+    archive: state.archive,
+    weekly: state.weekly,
+    templates: state.templates
+  };
+}
+
+function applyPayload(data) {
+  if (!data || typeof data !== 'object') {
+    state.topics = JSON.parse(JSON.stringify(DEFAULT_TOPICS));
+    state.templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
+    return;
+  }
+  state.workspaceName = data.workspaceName || 'My Journal';
+  state.topics = data.topics && data.topics.length ? data.topics : JSON.parse(JSON.stringify(DEFAULT_TOPICS));
+  state.goals = data.goals || {};
+  state.calendar = data.calendar || {};
+  state.docs = data.docs || {};
+  state.archive = data.archive || { failed: [], best: [] };
+  state.weekly = data.weekly || [];
+  state.templates = data.templates && data.templates.length ? data.templates : JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
+}
+
+async function persistNow() {
+  if (!idbAvailable) {
+    console.warn('IndexedDB unavailable; data not persisted');
+    return;
+  }
+  if (saveInFlight) {
+    pendingSave = true;
+    return saveInFlight;
+  }
+  const payload = buildPayload();
+  saveInFlight = (async () => {
+    try {
+      await idbPut(IDB_STATE_KEY, payload);
+    } catch (e) {
+      console.error('Save failed', e);
+      alert('Не удалось сохранить данные в IndexedDB. Рекомендуется сделать Export JSON и освободить место / проверить браузер.');
+      throw e;
+    } finally {
+      saveInFlight = null;
+      if (pendingSave) {
+        pendingSave = false;
+        persistNow();
+      }
+    }
+  })();
+  return saveInFlight;
+}
+
+function save(immediate = false) {
+  if (immediate) {
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+    }
+    return persistNow();
+  }
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    persistNow();
+  }, SAVE_DEBOUNCE_MS);
+}
+
+function flushSave() {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+  }
+  return persistNow();
+}
+
+async function load() {
+  let data = null;
+  try {
+    await openDB();
+    data = await idbGet(IDB_STATE_KEY);
+  } catch (e) {
+    console.error('IndexedDB load failed', e);
+    idbAvailable = false;
+  }
+
+  // Migrate from localStorage if IDB empty
+  if (!data) {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        const migrated = JSON.parse(raw);
+        applyPayload(migrated);
+        try {
+          await idbPut(IDB_STATE_KEY, buildPayload());
+          localStorage.removeItem(LS_KEY);
+          console.info('Migrated journal data from localStorage to IndexedDB');
+        } catch (migErr) {
+          console.error('Migration write failed', migErr);
+          // Keep LS as fallback if IDB write fails
+        }
+      } else {
+        applyPayload(null);
+      }
+    } catch (e) {
+      console.error('localStorage migration failed', e);
+      applyPayload(null);
+    }
+  } else {
+    applyPayload(data);
+    // Cleanup leftover LS key after successful IDB load
+    try {
+      if (localStorage.getItem(LS_KEY)) localStorage.removeItem(LS_KEY);
+    } catch (_) { /* ignore */ }
+  }
+
+  document.getElementById('workspaceName').textContent = state.workspaceName;
+  state.calMonth = new Date();
+  state.calMonth.setDate(1);
+}
+
+function topicCount(topic) {
+  if (topic.type === 'goals') return Object.keys(state.goals).length;
+  if (topic.type === 'calendar') return Object.keys(state.calendar).length;
+  if (topic.type === 'archive') return (state.archive.failed?.length || 0) + (state.archive.best?.length || 0);
+  if (topic.type === 'weekly') return state.weekly.length;
+  return (state.docs[topic.id] || []).length;
+}
+
+/* ---------- Image compression ---------- */
+function compressImage(file, maxW = 1600, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxW) {
+          h = Math.round(h * maxW / w);
+          w = maxW;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleFiles(files, onDone) {
+  const images = [];
+  for (const file of files) {
+    if (!file.type.startsWith('image/')) continue;
+    try {
+      const dataUrl = await compressImage(file);
+      images.push(dataUrl);
+    } catch (e) { console.warn(e); }
+  }
+  if (images.length) onDone(images);
+}
+
+/* ---------- Modal & Lightbox ---------- */
+function openModal(html) {
+  const overlay = document.getElementById('modalOverlay');
+  document.getElementById('modalContent').innerHTML = html;
+  overlay.classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+document.getElementById('modalOverlay').addEventListener('click', (e) => {
+  if (e.target.id === 'modalOverlay') closeModal();
+});
+
+function openLightbox(src) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+document.getElementById('closeLightbox').onclick = () => {
+  document.getElementById('lightbox').classList.remove('open');
+};
+document.getElementById('lightbox').addEventListener('click', (e) => {
+  if (e.target.id === 'lightbox') document.getElementById('lightbox').classList.remove('open');
+});
+
+/* ---------- Render Sidebar ---------- */
+function renderTopics() {
+  const list = document.getElementById('topicsList');
+  list.innerHTML = '';
+  state.topics.forEach(topic => {
+    const el = document.createElement('div');
+    el.className = 'topic-item' + (state.activeTopicId === topic.id ? ' active' : '');
+    el.innerHTML = `
+      <span class="topic-emoji" data-id="${topic.id}" title="Сменить эмодзи">${topic.emoji}</span>
+      <span class="topic-name">${escapeHtml(topic.name)}</span>
+      <span class="topic-count">${topicCount(topic)}</span>
+      <div class="topic-actions">
+        ${!topic.system ? `<button data-act="rename" data-id="${topic.id}" title="Переименовать">✎</button>
+        <button data-act="delete" data-id="${topic.id}" title="Удалить">×</button>` : ''}
+      </div>
+    `;
+    el.querySelector('.topic-name').addEventListener('click', () => selectTopic(topic.id));
+    el.querySelector('.topic-emoji').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openEmojiPicker(topic.id);
+    });
+    el.querySelectorAll('.topic-actions button').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const act = btn.dataset.act;
+        if (act === 'rename') renameTopic(topic.id);
+        if (act === 'delete') deleteTopic(topic.id);
+      });
+    });
+    list.appendChild(el);
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function selectTopic(id) {
+  state.activeTopicId = id;
+  state.view = 'list';
+  state.editorContext = null;
+  state.searchQuery = '';
+  document.getElementById('globalSearch').value = '';
+  renderTopics();
+  renderMain();
+}
+
+function openEmojiPicker(topicId) {
+  const topic = state.topics.find(t => t.id === topicId);
+  let html = `<h2>Выберите эмодзи</h2><div class="emoji-grid">`;
+  EMOJIS.forEach(em => {
+    html += `<button class="${em === topic.emoji ? 'selected' : ''}" data-em="${em}">${em}</button>`;
+  });
+  html += `</div><div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Отмена</button></div>`;
+  openModal(html);
+  document.querySelectorAll('.emoji-grid button').forEach(btn => {
+    btn.onclick = () => {
+      topic.emoji = btn.dataset.em;
+      save();
+      renderTopics();
+      closeModal();
+    };
+  });
+}
+
+function renameTopic(id) {
+  const topic = state.topics.find(t => t.id === id);
+  openModal(`
+    <h2>Переименовать подтему</h2>
+    <div class="form-group"><label>Название</label>
+    <input type="text" id="renameInput" value="${escapeHtml(topic.name)}"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Отмена</button>
+      <button class="btn btn-primary" id="confirmRename">Сохранить</button>
+    </div>
+  `);
+  document.getElementById('confirmRename').onclick = () => {
+    const val = document.getElementById('renameInput').value.trim();
+    if (val) { topic.name = val; save(); renderTopics(); renderMain(); }
+    closeModal();
+  };
+}
+
+function deleteTopic(id) {
+  if (!confirm('Удалить подтему и все её записи?')) return;
+  state.topics = state.topics.filter(t => t.id !== id);
+  delete state.docs[id];
+  if (state.activeTopicId === id) {
+    state.activeTopicId = null;
+    state.view = null;
+  }
+  save(true);
+  renderTopics();
+  renderMain();
+}
+
+document.getElementById('btnNewTopic').onclick = () => {
+  openModal(`
+    <h2>Новая подтема</h2>
+    <div class="form-group"><label>Эмодзи</label>
+      <div class="emoji-grid" id="newTopicEmoji">
+        ${EMOJIS.map(e => `<button data-em="${e}">${e}</button>`).join('')}
+      </div>
+    </div>
+    <div class="form-group"><label>Название</label>
+    <input type="text" id="newTopicName" placeholder="Название подтемы"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Отмена</button>
+      <button class="btn btn-primary" id="confirmNewTopic">Создать</button>
+    </div>
+  `);
+  let selectedEmoji = '📌';
+  document.querySelectorAll('#newTopicEmoji button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#newTopicEmoji button').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedEmoji = btn.dataset.em;
+    };
+  });
+  document.getElementById('confirmNewTopic').onclick = () => {
+    const name = document.getElementById('newTopicName').value.trim();
+    if (!name) return;
+    const id = 'custom_' + uid();
+    state.topics.push({ id, emoji: selectedEmoji, name, system: false, type: 'docs' });
+    state.docs[id] = [];
+    save(true);
+    renderTopics();
+    selectTopic(id);
+    closeModal();
+  };
+};
+
+/* Workspace name */
+document.getElementById('workspaceName').addEventListener('blur', function() {
+  const val = this.textContent.trim() || 'My Journal';
+  this.textContent = val;
+  state.workspaceName = val;
+  save();
+});
+document.getElementById('workspaceName').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') { e.preventDefault(); this.blur(); }
+});
+
+/* Search */
+document.getElementById('globalSearch').addEventListener('input', function() {
+  state.searchQuery = this.value.trim().toLowerCase();
+  if (state.searchQuery) {
+    state.view = 'search';
+    state.activeTopicId = null;
+    renderTopics();
+    renderSearch();
+  } else if (state.activeTopicId) {
+    state.view = 'list';
+    renderMain();
+  }
+});
+
+/* Export / Import */
+document.getElementById('btnExport').onclick = () => {
+  const payload = {
+    workspaceName: state.workspaceName,
+    topics: state.topics,
+    goals: state.goals,
+    calendar: state.calendar,
+    docs: state.docs,
+    archive: state.archive,
+    weekly: state.weekly,
+    templates: state.templates,
+    exportedAt: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `trading-journal-${localDateKey()}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+document.getElementById('btnImport').onclick = () => document.getElementById('importFile').click();
+document.getElementById('importFile').onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!confirm('Импорт заменит все текущие данные. Продолжить?')) return;
+      state.workspaceName = data.workspaceName || 'My Journal';
+      state.topics = data.topics || JSON.parse(JSON.stringify(DEFAULT_TOPICS));
+      state.goals = data.goals || {};
+      state.calendar = data.calendar || {};
+      state.docs = data.docs || {};
+      state.archive = data.archive || { failed: [], best: [] };
+      state.weekly = data.weekly || [];
+      state.templates = data.templates || JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
+      document.getElementById('workspaceName').textContent = state.workspaceName;
+      save(true);
+      renderTopics();
+      state.activeTopicId = null;
+      state.view = null;
+      renderMain();
+      alert('Данные успешно импортированы.');
+    } catch (err) {
+      alert('Ошибка чтения файла: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+};
+
+document.getElementById('navTemplates').onclick = () => {
+  state.activeTopicId = null;
+  state.view = 'templates';
+  renderTopics();
+  renderTemplates();
+};
+
+/* ---------- Main Render ---------- */
+function renderMain() {
+  const topic = state.topics.find(t => t.id === state.activeTopicId);
+  const title = document.getElementById('mainTitle');
+  const actions = document.getElementById('mainActions');
+  const content = document.getElementById('mainContent');
+
+  if (state.view === 'templates') {
+    title.textContent = 'Шаблоны';
+    actions.innerHTML = `<button class="btn btn-primary" id="btnNewTpl">+ Новый шаблон</button>`;
+    document.getElementById('btnNewTpl').onclick = () => editTemplate(null);
+    renderTemplates();
+    return;
+  }
+  if (state.view === 'search') {
+    renderSearch();
+    return;
+  }
+  if (!topic) {
+    title.textContent = 'Выберите подтему';
+    actions.innerHTML = '';
+    content.innerHTML = `<div class="empty-state"><div class="emoji">📒</div><p>Выберите подтему слева или создайте новую</p></div>`;
+    return;
+  }
+
+  title.textContent = `${topic.emoji} ${topic.name}`;
+
+  if (state.view === 'editor' || state.view === 'day' || state.view === 'week') {
+    // handled by specific open functions
+    return;
+  }
+
+  if (topic.type === 'goals') renderGoalsList();
+  else if (topic.type === 'calendar') renderCalendar();
+  else if (topic.type === 'archive') renderArchive();
+  else if (topic.type === 'weekly') renderWeeklyList();
+  else renderDocsList(topic);
+}
+
+/* ===== GOALS ===== */
+function renderGoalsList() {
+  const content = document.getElementById('mainContent');
+  const actions = document.getElementById('mainActions');
+  actions.innerHTML = `<button class="btn btn-primary" id="btnNewWeek">+ Новая неделя</button>`;
+  document.getElementById('btnNewWeek').onclick = () => openNewWeekModal();
+
+  const weeks = Object.keys(state.goals).sort().reverse();
+  if (!weeks.length) {
+    content.innerHTML = `<div class="empty-state"><div class="emoji">🎯</div><p>Нет недель. Создайте первую денежную цель.</p>
+      <button class="btn btn-primary" onclick="openNewWeekModal()">+ Новая неделя</button></div>`;
+    return;
+  }
+  let html = '';
+  weeks.forEach(wid => {
+    const w = state.goals[wid];
+    const { total, pct, remaining } = calcWeekProgress(w);
+    const fillClass = total < 0 ? 'negative' : (pct >= 100 ? 'win' : 'neutral');
+    const range = getWeekRange(wid);
+    html += `
+      <div class="card week-card" data-week="${wid}">
+        <div class="card-title">Неделя ${formatDate(range.mon, true)} — ${formatDate(range.fri, true)}</div>
+        <div class="card-meta">Цель: ${w.target} ${w.unit} · Итог: ${total >= 0 ? '+' : ''}${total.toFixed(2)} ${w.unit}</div>
+        <div class="progress-wrap">
+          <div class="progress-info">
+            <span>${pct.toFixed(0)}%</span>
+            <span>Осталось: ${remaining.toFixed(2)} ${w.unit}</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill ${fillClass}" style="width:${Math.min(Math.abs(pct), 100)}%"></div></div>
+        </div>
+      </div>`;
+  });
+  content.innerHTML = html;
+  content.querySelectorAll('.week-card').forEach(el => {
+    el.onclick = () => openWeekEditor(el.dataset.week);
+  });
+}
+
+function calcWeekProgress(w) {
+  const days = ['mon','tue','wed','thu','fri','sat','sun'];
+  let total = 0;
+  days.forEach(d => { total += Number(w.days?.[d]?.value) || 0; });
+  const target = Number(w.target) || 0;
+  const pct = target ? (total / target) * 100 : 0;
+  const remaining = target - total;
+  return { total, pct, remaining };
+}
+
+function openNewWeekModal() {
+  const now = new Date();
+  const mon = getMonday(now);
+  openModal(`
+    <h2>Новая неделя</h2>
+    <div class="form-group"><label>Дата любой дня недели</label>
+      <input type="date" id="weekDate" value="${localDateKey(now)}"></div>
+    <div class="form-group"><label>Денежная цель</label>
+      <input type="number" id="weekTarget" step="any" placeholder="1000"></div>
+    <div class="form-group"><label>Единица</label>
+      <select id="weekUnit"><option value="$">$</option><option value="R">R</option><option value="%">%</option></select></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Отмена</button>
+      <button class="btn btn-primary" id="confirmWeek">Создать</button>
+    </div>
+  `);
+  document.getElementById('confirmWeek').onclick = () => {
+    const dateVal = document.getElementById('weekDate').value;
+    const target = parseFloat(document.getElementById('weekTarget').value) || 0;
+    const unit = document.getElementById('weekUnit').value;
+    const d = dateVal ? parseLocalDate(dateVal) : new Date();
+    const wid = getWeekId(d);
+    if (state.goals[wid]) {
+      if (!confirm('Неделя уже существует. Открыть её?')) return;
+      closeModal();
+      openWeekEditor(wid);
+      return;
+    }
+    state.goals[wid] = {
+      target, unit,
+      days: { mon:{value:'',note:''}, tue:{value:'',note:''}, wed:{value:'',note:''},
+              thu:{value:'',note:''}, fri:{value:'',note:''}, sat:{value:'',note:''}, sun:{value:'',note:''} }
+    };
+    save(true);
+    closeModal();
+    openWeekEditor(wid);
+  };
+}
+
+function openWeekEditor(wid) {
+  state.view = 'week';
+  state.editorContext = { weekId: wid };
+  const w = state.goals[wid];
+  const range = getWeekRange(wid);
+  const { total, pct, remaining } = calcWeekProgress(w);
+  const fillClass = total < 0 ? 'negative' : 'neutral';
+  const daysMeta = [];
+  for (let i = 0; i < 7; i++) {
+    const dd = new Date(range.mon);
+    dd.setDate(range.mon.getDate() + i);
+    daysMeta.push({ key: ['mon','tue','wed','thu','fri','sat','sun'][i], label: ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i], date: dd });
+  }
+
+  document.getElementById('mainTitle').textContent = `Неделя ${formatDate(range.mon, true)} — ${formatDate(range.fri, true)}`;
+  document.getElementById('mainActions').innerHTML = `
+    <button class="btn btn-ghost" id="btnBackWeek">← Назад</button>
+    <button class="btn btn-danger btn-sm" id="btnDelWeek">Удалить</button>`;
+  document.getElementById('btnBackWeek').onclick = () => { state.view = 'list'; renderMain(); };
+  document.getElementById('btnDelWeek').onclick = () => {
+    if (confirm('Удалить эту неделю?')) {
+      delete state.goals[wid];
+      save(true);
+      state.view = 'list';
+      renderTopics();
+      renderMain();
+    }
+  };
+
+  let daysHtml = '';
+  daysMeta.forEach(dm => {
+    const day = w.days[dm.key] || { value: '', note: '' };
+    daysHtml += `
+      <div class="day-cell">
+        <div class="day-name">${dm.label} ${dm.date.getDate()}</div>
+        <input type="number" step="any" data-day="${dm.key}" data-field="value" value="${day.value}" placeholder="0">
+        <textarea data-day="${dm.key}" data-field="note" placeholder="Заметка…">${escapeHtml(day.note || '')}</textarea>
+      </div>`;
+  });
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="week-header-edit">
+      <div class="form-group"><label>Цель</label>
+        <input type="number" id="editTarget" step="any" value="${w.target}"></div>
+      <div class="form-group"><label>Единица</label>
+        <select id="editUnit"><option value="$" ${w.unit==='$'?'selected':''}>$</option>
+        <option value="R" ${w.unit==='R'?'selected':''}>R</option>
+        <option value="%" ${w.unit==='%'?'selected':''}>%</option></select></div>
+    </div>
+    <div class="progress-wrap mb-16">
+      <div class="progress-info">
+        <span class="mono">Итог: <strong id="weekTotal">${total >= 0 ? '+' : ''}${total.toFixed(2)}</strong> ${w.unit}</span>
+        <span class="mono"><span id="weekPct">${pct.toFixed(0)}</span>% · Осталось: <span id="weekRem">${remaining.toFixed(2)}</span></span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill ${fillClass}" id="weekFill" style="width:${Math.min(Math.abs(pct),100)}%"></div></div>
+    </div>
+    <div class="days-grid">${daysHtml}</div>
+  `;
+
+  const updateProgress = () => {
+    w.target = parseFloat(document.getElementById('editTarget').value) || 0;
+    w.unit = document.getElementById('editUnit').value;
+    const { total, pct, remaining } = calcWeekProgress(w);
+    document.getElementById('weekTotal').textContent = (total >= 0 ? '+' : '') + total.toFixed(2);
+    document.getElementById('weekPct').textContent = pct.toFixed(0);
+    document.getElementById('weekRem').textContent = remaining.toFixed(2);
+    const fill = document.getElementById('weekFill');
+    fill.style.width = Math.min(Math.abs(pct), 100) + '%';
+    fill.className = 'progress-fill ' + (total < 0 ? 'negative' : 'neutral');
+    save();
+  };
+
+  document.getElementById('editTarget').oninput = updateProgress;
+  document.getElementById('editUnit').onchange = updateProgress;
+  document.querySelectorAll('.day-cell input, .day-cell textarea').forEach(el => {
+    el.addEventListener('input', () => {
+      const day = el.dataset.day;
+      const field = el.dataset.field;
+      if (!w.days[day]) w.days[day] = { value: '', note: '' };
+      w.days[day][field] = el.value;
+      updateProgress();
+    });
+  });
+}
+
+/* ===== CALENDAR (LTF) ===== */
+function renderCalendar() {
+  const content = document.getElementById('mainContent');
+  const actions = document.getElementById('mainActions');
+  actions.innerHTML = `<button class="btn btn-ghost btn-sm" id="btnToday">Сегодня</button>`;
+  document.getElementById('btnToday').onclick = () => {
+    state.calMonth = new Date();
+    state.calMonth.setDate(1);
+    renderCalendar();
+  };
+
+  const year = state.calMonth.getFullYear();
+  const month = state.calMonth.getMonth();
+  const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+
+  const firstDay = new Date(year, month, 1);
+  let startWeekday = firstDay.getDay(); // 0=Sun
+  startWeekday = startWeekday === 0 ? 6 : startWeekday - 1; // Mon=0
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const prevDays = new Date(year, month, 0).getDate();
+
+  let html = `
+    <div class="calendar-nav">
+      <button class="btn btn-ghost btn-sm" id="calPrev">‹</button>
+      <h2>${monthNames[month]} ${year}</h2>
+      <button class="btn btn-ghost btn-sm" id="calNext">›</button>
+    </div>
+    <div class="cal-grid">
+      <div class="cal-weekday">Пн</div><div class="cal-weekday">Вт</div><div class="cal-weekday">Ср</div>
+      <div class="cal-weekday">Чт</div><div class="cal-weekday">Пт</div><div class="cal-weekday">Сб</div><div class="cal-weekday">Вс</div>`;
+
+  // prev month days
+  for (let i = 0; i < startWeekday; i++) {
+    const d = prevDays - startWeekday + i + 1;
+    html += `<div class="cal-day other-month"><div class="cal-day-num">${d}</div></div>`;
+  }
+
+  const todayKey = localDateKey();
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const entries = state.calendar[key];
+    const isToday = key === todayKey;
+    let inds = '';
+    if (entries?.trades?.length) {
+      entries.trades.slice(0, 3).forEach(t => {
+        const cls = t.result === 'TP' || t.result === 'Win' ? 'win' : (t.result === 'SL' || t.result === 'Loss' ? 'loss' : (t.result === 'BE' ? 'be' : ''));
+        const label = t.ticker ? `${t.ticker} ${t.r || t.result || ''}` : (t.r || t.result || '•');
+        inds += `<span class="cal-ind ${cls}">${escapeHtml(label)}</span>`;
+      });
+    }
+    html += `<div class="cal-day ${isToday ? 'today' : ''} ${entries ? 'has-entries' : ''}" data-date="${key}">
+      <div class="cal-day-num">${d}</div>
+      <div class="cal-indicators">${inds}</div>
+    </div>`;
+  }
+
+  // next month fillers
+  const totalCells = startWeekday + daysInMonth;
+  const remaining = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+  for (let i = 1; i <= remaining; i++) {
+    html += `<div class="cal-day other-month"><div class="cal-day-num">${i}</div></div>`;
+  }
+  html += `</div>`;
+  content.innerHTML = html;
+
+  document.getElementById('calPrev').onclick = () => {
+    state.calMonth.setMonth(state.calMonth.getMonth() - 1);
+    renderCalendar();
+  };
+  document.getElementById('calNext').onclick = () => {
+    state.calMonth.setMonth(state.calMonth.getMonth() + 1);
+    renderCalendar();
+  };
+  content.querySelectorAll('.cal-day[data-date]').forEach(el => {
+    el.onclick = () => openDayEditor(el.dataset.date);
+  });
+}
+
+function openDayEditor(dateKey) {
+  state.view = 'day';
+  state.editorContext = { dateKey };
+  if (!state.calendar[dateKey]) {
+    state.calendar[dateKey] = { trades: [] };
+  }
+  const day = state.calendar[dateKey];
+  if (!day.trades.length) {
+    day.trades.push({ id: uid(), ticker: '', result: 'No Trade', r: '', body: '', images: [], templateId: null });
+  }
+
+  document.getElementById('mainTitle').textContent = `День ${formatDate(dateKey)}`;
+  document.getElementById('mainActions').innerHTML = `
+    <button class="btn btn-ghost" id="btnBackDay">← Календарь</button>
+    <button class="btn btn-primary btn-sm" id="btnAddTrade">+ Сделка</button>`;
+  document.getElementById('btnBackDay').onclick = () => { state.view = 'list'; save(); renderMain(); };
+  document.getElementById('btnAddTrade').onclick = () => {
+    day.trades.push({ id: uid(), ticker: '', result: 'No Trade', r: '', body: '', images: [] });
+    save(true);
+    openDayEditor(dateKey);
+  };
+
+  renderDayTrades(dateKey);
+}
+
+function renderDayTrades(dateKey) {
+  const day = state.calendar[dateKey];
+  let html = `<div class="trades-list">`;
+  day.trades.forEach((trade, idx) => {
+    html += `
+      <div class="trade-card" data-trade="${trade.id}">
+        <div class="trade-header">
+          <input type="text" placeholder="Тикер (NQ, GBPUSD…)" value="${escapeHtml(trade.ticker || '')}" data-field="ticker" style="width:120px">
+          <select data-field="result">
+            <option value="TP" ${trade.result==='TP'?'selected':''}>TP / Win</option>
+            <option value="SL" ${trade.result==='SL'?'selected':''}>SL / Loss</option>
+            <option value="BE" ${trade.result==='BE'?'selected':''}>BE</option>
+            <option value="No Trade" ${trade.result==='No Trade'?'selected':''}>No Trade</option>
+          </select>
+          <input type="text" placeholder="R / %" value="${escapeHtml(trade.r || '')}" data-field="r" style="width:80px" class="mono">
+          <select data-field="template" class="tpl-select">
+            <option value="">— Шаблон —</option>
+            ${state.templates.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('')}
+          </select>
+          <button class="btn btn-ghost btn-sm apply-tpl">Применить</button>
+          ${day.trades.length > 1 ? `<button class="btn btn-danger btn-sm del-trade">Удалить</button>` : ''}
+        </div>
+        <div class="editor-body" contenteditable="true" data-placeholder="Анализ входа, разбор, чек-листы (- [ ])…" data-field="body">${escapeHtml(trade.body || '')}</div>
+        <div class="images-zone" data-trade="${trade.id}">
+          <div>Скриншоты: Ctrl/Cmd+V, drag-and-drop или <label style="color:var(--accent);cursor:pointer">выбрать файл<input type="file" accept="image/*" multiple class="hidden img-input"></label></div>
+          <div class="images-grid">
+            ${(trade.images || []).map((src, i) => `
+              <div class="img-thumb" data-idx="${i}">
+                <img src="${src}" alt="">
+                <button class="img-remove" data-idx="${i}">×</button>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+  });
+  html += `</div>`;
+  document.getElementById('mainContent').innerHTML = html;
+
+  // bind events
+  document.querySelectorAll('.trade-card').forEach(card => {
+    const tradeId = card.dataset.trade;
+    const trade = day.trades.find(t => t.id === tradeId);
+
+    card.querySelectorAll('[data-field]').forEach(el => {
+      const field = el.dataset.field;
+      if (field === 'template') return;
+      const evt = el.tagName === 'SELECT' || el.classList?.contains('editor-body') ? 'input' : 'input';
+      el.addEventListener(evt, () => {
+        if (el.classList.contains('editor-body')) trade.body = el.innerText;
+        else trade[field] = el.value;
+        save();
+      });
+      if (el.classList.contains('editor-body')) {
+        el.addEventListener('paste', (e) => handlePasteImages(e, trade, () => openDayEditor(dateKey)));
+      }
+    });
+
+    card.querySelector('.apply-tpl')?.addEventListener('click', () => {
+      const tplId = card.querySelector('.tpl-select').value;
+      const tpl = state.templates.find(t => t.id === tplId);
+      if (tpl) {
+        trade.body = (trade.body ? trade.body + '\n\n' : '') + tpl.body;
+        save();
+        openDayEditor(dateKey);
+      }
+    });
+
+    card.querySelector('.del-trade')?.addEventListener('click', () => {
+      day.trades = day.trades.filter(t => t.id !== tradeId);
+      if (!day.trades.length) delete state.calendar[dateKey];
+      save(true);
+      openDayEditor(dateKey);
+    });
+
+    // images
+    const zone = card.querySelector('.images-zone');
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files, imgs => {
+        trade.images = (trade.images || []).concat(imgs);
+        save(true);
+        openDayEditor(dateKey);
+      });
+    });
+    zone.querySelector('.img-input')?.addEventListener('change', e => {
+      handleFiles(e.target.files, imgs => {
+        trade.images = (trade.images || []).concat(imgs);
+        save(true);
+        openDayEditor(dateKey);
+      });
+    });
+    zone.querySelectorAll('.img-thumb img').forEach(img => {
+      img.onclick = () => openLightbox(img.src);
+    });
+    zone.querySelectorAll('.img-remove').forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        trade.images.splice(+btn.dataset.idx, 1);
+        save(true);
+        openDayEditor(dateKey);
+      };
+    });
+  });
+}
+
+function handlePasteImages(e, targetObj, refresh) {
+  const items = e.clipboardData?.items;
+  if (!items) return;
+  const files = [];
+  for (const item of items) {
+    if (item.type.startsWith('image/')) files.push(item.getAsFile());
+  }
+  if (files.length) {
+    e.preventDefault();
+    handleFiles(files, imgs => {
+      targetObj.images = (targetObj.images || []).concat(imgs);
+      save(true);
+      refresh();
+    });
+  }
+}
+
+/* ===== ARCHIVE ===== */
+function renderArchive() {
+  const content = document.getElementById('mainContent');
+  const actions = document.getElementById('mainActions');
+  const folder = state.archiveFolder || 'failed';
+  const list = state.archive[folder] || [];
+
+  actions.innerHTML = `<button class="btn btn-primary" id="btnAddSetup">+ Добавить сетап</button>`;
+  document.getElementById('btnAddSetup').onclick = () => openSetupEditor(folder, null);
+
+  content.innerHTML = `
+    <div class="folders-row">
+      <div class="folder-tab ${folder==='failed'?'active':''}" data-f="failed">❌ Failed Setups<div class="count">${state.archive.failed?.length || 0}</div></div>
+      <div class="folder-tab ${folder==='best'?'active':''}" data-f="best">✅ Best Setups<div class="count">${state.archive.best?.length || 0}</div></div>
+    </div>
+    <div class="docs-list" id="setupList"></div>`;
+
+  content.querySelectorAll('.folder-tab').forEach(tab => {
+    tab.onclick = () => {
+      state.archiveFolder = tab.dataset.f;
+      renderArchive();
+    };
+  });
+
+  const listEl = document.getElementById('setupList');
+  if (!list.length) {
+    listEl.innerHTML = `<div class="empty-state"><p>Пока нет сетапов в этой папке</p></div>`;
+    return;
+  }
+  list.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'doc-item';
+    el.innerHTML = `<div class="doc-title">${escapeHtml(s.title || 'Без названия')} ${s.ticker ? `<span class="badge">${escapeHtml(s.ticker)}</span>` : ''}</div>
+      <div class="doc-date">${s.date ? formatDate(s.date, true) : ''}</div>`;
+    el.onclick = () => openSetupEditor(folder, s.id);
+    listEl.appendChild(el);
+  });
+}
+
+function openSetupEditor(folder, setupId) {
+  state.view = 'editor';
+  let setup;
+  if (setupId) {
+    setup = state.archive[folder].find(s => s.id === setupId);
+  } else {
+    setup = { id: uid(), title: '', ticker: '', date: localDateKey(), body: '', images: [], created: Date.now() };
+    state.archive[folder].push(setup);
+    save(true);
+  }
+  state.editorContext = { type: 'setup', folder, id: setup.id };
+
+  document.getElementById('mainTitle').textContent = folder === 'failed' ? '❌ Failed Setup' : '✅ Best Setup';
+  document.getElementById('mainActions').innerHTML = `
+    <button class="btn btn-ghost" id="btnBackSetup">← Назад</button>
+    <button class="btn btn-danger btn-sm" id="btnDelSetup">Удалить</button>`;
+  document.getElementById('btnBackSetup').onclick = () => { state.view = 'list'; renderMain(); };
+  document.getElementById('btnDelSetup').onclick = () => {
+    if (confirm('Удалить сетап?')) {
+      state.archive[folder] = state.archive[folder].filter(s => s.id !== setup.id);
+      save(true);
+      state.view = 'list';
+      renderTopics();
+      renderMain();
+    }
+  };
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="editor-page">
+      <input class="editor-title" id="setupTitle" value="${escapeHtml(setup.title)}" placeholder="Заголовок сетапа">
+      <div class="editor-meta-row">
+        <div class="form-group"><label>Тикер</label><input type="text" id="setupTicker" value="${escapeHtml(setup.ticker || '')}" placeholder="NQ"></div>
+        <div class="form-group"><label>Дата</label><input type="date" id="setupDate" value="${setup.date || ''}"></div>
+        <div class="form-group"><label>Шаблон</label>
+          <select id="setupTpl"><option value="">—</option>${state.templates.map(t=>`<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('')}</select>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="applySetupTpl" style="align-self:flex-end">Применить</button>
+      </div>
+      <div class="editor-body" contenteditable="true" id="setupBody" data-placeholder="Описание сетапа / ошибки / исполнения…">${escapeHtml(setup.body || '')}</div>
+      <div class="images-zone" id="setupImages">
+        <div>Скриншоты: Ctrl/Cmd+V, drag-and-drop или <label style="color:var(--accent);cursor:pointer">файл<input type="file" accept="image/*" multiple class="hidden" id="setupImgInput"></label></div>
+        <div class="images-grid" id="setupImgGrid">
+          ${(setup.images||[]).map((src,i)=>`<div class="img-thumb"><img src="${src}"><button class="img-remove" data-idx="${i}">×</button></div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+
+  const saveSetup = () => {
+    setup.title = document.getElementById('setupTitle').value;
+    setup.ticker = document.getElementById('setupTicker').value;
+    setup.date = document.getElementById('setupDate').value;
+    setup.body = document.getElementById('setupBody').innerText;
+    save();
+  };
+  ['setupTitle','setupTicker','setupDate'].forEach(id => {
+    document.getElementById(id).addEventListener('input', saveSetup);
+  });
+  document.getElementById('setupBody').addEventListener('input', saveSetup);
+  document.getElementById('setupBody').addEventListener('paste', e => handlePasteImages(e, setup, () => openSetupEditor(folder, setup.id)));
+  document.getElementById('applySetupTpl').onclick = () => {
+    const tpl = state.templates.find(t => t.id === document.getElementById('setupTpl').value);
+    if (tpl) {
+      setup.body = (setup.body ? setup.body + '\n\n' : '') + tpl.body;
+      save();
+      openSetupEditor(folder, setup.id);
+    }
+  };
+  bindImageZone('setupImages', 'setupImgInput', setup, () => openSetupEditor(folder, setup.id));
+}
+
+function bindImageZone(zoneId, inputId, obj, refresh) {
+  const zone = document.getElementById(zoneId);
+  if (!zone) return;
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    handleFiles(e.dataTransfer.files, imgs => {
+      obj.images = (obj.images || []).concat(imgs);
+      save(true);
+      refresh();
+    });
+  });
+  document.getElementById(inputId)?.addEventListener('change', e => {
+    handleFiles(e.target.files, imgs => {
+      obj.images = (obj.images || []).concat(imgs);
+      save(true);
+      refresh();
+    });
+  });
+  zone.querySelectorAll('.img-thumb img').forEach(img => img.onclick = () => openLightbox(img.src));
+  zone.querySelectorAll('.img-remove').forEach(btn => {
+    btn.onclick = e => {
+      e.stopPropagation();
+      obj.images.splice(+btn.dataset.idx, 1);
+      save(true);
+      refresh();
+    };
+  });
+}
+
+/* ===== WEEKLY REVIEWS ===== */
+function renderWeeklyList() {
+  const content = document.getElementById('mainContent');
+  const actions = document.getElementById('mainActions');
+  actions.innerHTML = `<button class="btn btn-primary" id="btnNewWeekly">+ Новый недельный обзор</button>`;
+  document.getElementById('btnNewWeekly').onclick = () => openNewWeeklyModal();
+
+  if (!state.weekly.length) {
+    content.innerHTML = `<div class="empty-state"><div class="emoji">📅</div><p>Нет недельных обзоров</p>
+      <button class="btn btn-primary" onclick="openNewWeeklyModal()">+ Новый недельный обзор</button></div>`;
+    return;
+  }
+  const sorted = [...state.weekly].sort((a,b) => (b.start || '').localeCompare(a.start || ''));
+  let html = '<div class="docs-list">';
+  sorted.forEach(w => {
+    html += `<div class="doc-item" data-id="${w.id}">
+      <div class="doc-title">${escapeHtml(w.title)}</div>
+      <div class="doc-date">${w.start ? formatDate(w.start, true) : ''}</div>
+    </div>`;
+  });
+  html += '</div>';
+  content.innerHTML = html;
+  content.querySelectorAll('.doc-item').forEach(el => {
+    el.onclick = () => openWeeklyEditor(el.dataset.id);
+  });
+}
+
+function openNewWeeklyModal() {
+  openModal(`
+    <h2>Новый недельный обзор</h2>
+    <div class="form-group"><label>Дата любой день нужной недели</label>
+      <input type="date" id="weeklyDate" value="${localDateKey()}"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Отмена</button>
+      <button class="btn btn-primary" id="confirmWeekly">Создать</button>
+    </div>
+  `);
+  document.getElementById('confirmWeekly').onclick = () => {
+    const d = parseLocalDate(document.getElementById('weeklyDate').value || localDateKey());
+    const mon = getMonday(d);
+    const fri = new Date(mon);
+    fri.setDate(mon.getDate() + 4);
+    const title = `Анализ недели ${formatDate(mon, true)} - ${formatDate(fri, true)}`;
+    const item = {
+      id: uid(),
+      title,
+      start: localDateKey(mon),
+      end: localDateKey(fri),
+      body: '',
+      images: [],
+      created: Date.now()
+    };
+    state.weekly.push(item);
+    save(true);
+    closeModal();
+    openWeeklyEditor(item.id);
+  };
+}
+
+function openWeeklyEditor(id) {
+  state.view = 'editor';
+  const item = state.weekly.find(w => w.id === id);
+  if (!item) return;
+  state.editorContext = { type: 'weekly', id };
+
+  document.getElementById('mainTitle').textContent = item.title;
+  document.getElementById('mainActions').innerHTML = `
+    <button class="btn btn-ghost" id="btnBackWeekly">← Назад</button>
+    <button class="btn btn-danger btn-sm" id="btnDelWeekly">Удалить</button>`;
+  document.getElementById('btnBackWeekly').onclick = () => { state.view = 'list'; renderMain(); };
+  document.getElementById('btnDelWeekly').onclick = () => {
+    if (confirm('Удалить обзор?')) {
+      state.weekly = state.weekly.filter(w => w.id !== id);
+      save(true);
+      state.view = 'list';
+      renderTopics();
+      renderMain();
+    }
+  };
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="editor-page">
+      <input class="editor-title" id="weeklyTitle" value="${escapeHtml(item.title)}">
+      <div class="editor-meta-row">
+        <div class="form-group"><label>Шаблон</label>
+          <select id="weeklyTpl"><option value="">—</option>${state.templates.map(t=>`<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('')}</select>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="applyWeeklyTpl" style="align-self:flex-end">Применить</button>
+      </div>
+      <div class="editor-body" contenteditable="true" id="weeklyBody" data-placeholder="Текст обзора, чек-листы…">${escapeHtml(item.body || '')}</div>
+      <div class="images-zone" id="weeklyImages">
+        <div>Скриншоты: Ctrl/Cmd+V, drag-and-drop или <label style="color:var(--accent);cursor:pointer">файл<input type="file" accept="image/*" multiple class="hidden" id="weeklyImgInput"></label></div>
+        <div class="images-grid">
+          ${(item.images||[]).map((src,i)=>`<div class="img-thumb"><img src="${src}"><button class="img-remove" data-idx="${i}">×</button></div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+
+  const saveW = () => {
+    item.title = document.getElementById('weeklyTitle').value;
+    item.body = document.getElementById('weeklyBody').innerText;
+    save();
+  };
+  document.getElementById('weeklyTitle').oninput = saveW;
+  document.getElementById('weeklyBody').oninput = saveW;
+  document.getElementById('weeklyBody').addEventListener('paste', e => handlePasteImages(e, item, () => openWeeklyEditor(id)));
+  document.getElementById('applyWeeklyTpl').onclick = () => {
+    const tpl = state.templates.find(t => t.id === document.getElementById('weeklyTpl').value);
+    if (tpl) {
+      item.body = (item.body ? item.body + '\n\n' : '') + tpl.body;
+      save();
+      openWeeklyEditor(id);
+    }
+  };
+  bindImageZone('weeklyImages', 'weeklyImgInput', item, () => openWeeklyEditor(id));
+}
+
+/* ===== DOCS (HTF, Playbook, custom) ===== */
+function renderDocsList(topic) {
+  const content = document.getElementById('mainContent');
+  const actions = document.getElementById('mainActions');
+  if (!state.docs[topic.id]) state.docs[topic.id] = [];
+  const docs = state.docs[topic.id];
+
+  actions.innerHTML = `<button class="btn btn-primary" id="btnNewDoc">+ Новый документ</button>`;
+  document.getElementById('btnNewDoc').onclick = () => openDocEditor(topic.id, null);
+
+  if (!docs.length) {
+    content.innerHTML = `<div class="empty-state"><div class="emoji">${topic.emoji}</div><p>Нет документов</p>
+      <button class="btn btn-primary" onclick="openDocEditor('${topic.id}', null)">+ Новый документ</button></div>`;
+    return;
+  }
+  const sorted = [...docs].sort((a,b) => (b.created || 0) - (a.created || 0));
+  let html = '<div class="docs-list">';
+  sorted.forEach(d => {
+    html += `<div class="doc-item" data-id="${d.id}">
+      <div class="doc-title">${escapeHtml(d.title || 'Без названия')} ${d.tags ? `<span class="text-muted text-sm">${escapeHtml(d.tags)}</span>` : ''}</div>
+      <div class="doc-date">${d.date ? formatDate(d.date, true) : ''}</div>
+    </div>`;
+  });
+  html += '</div>';
+  content.innerHTML = html;
+  content.querySelectorAll('.doc-item').forEach(el => {
+    el.onclick = () => openDocEditor(topic.id, el.dataset.id);
+  });
+}
+
+function openDocEditor(topicId, docId) {
+  state.view = 'editor';
+  if (!state.docs[topicId]) state.docs[topicId] = [];
+  let doc;
+  if (docId) {
+    doc = state.docs[topicId].find(d => d.id === docId);
+  } else {
+    doc = { id: uid(), title: '', date: localDateKey(), tags: '', body: '', images: [], created: Date.now() };
+    state.docs[topicId].push(doc);
+    save(true);
+  }
+  state.editorContext = { type: 'doc', topicId, id: doc.id };
+
+  document.getElementById('mainTitle').textContent = doc.title || 'Новый документ';
+  document.getElementById('mainActions').innerHTML = `
+    <button class="btn btn-ghost" id="btnBackDoc">← Назад</button>
+    <button class="btn btn-danger btn-sm" id="btnDelDoc">Удалить</button>`;
+  document.getElementById('btnBackDoc').onclick = () => { state.view = 'list'; renderMain(); };
+  document.getElementById('btnDelDoc').onclick = () => {
+    if (confirm('Удалить документ?')) {
+      state.docs[topicId] = state.docs[topicId].filter(d => d.id !== doc.id);
+      save(true);
+      state.view = 'list';
+      renderTopics();
+      renderMain();
+    }
+  };
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="editor-page">
+      <input class="editor-title" id="docTitle" value="${escapeHtml(doc.title)}" placeholder="Заголовок">
+      <div class="editor-meta-row">
+        <div class="form-group"><label>Дата</label><input type="date" id="docDate" value="${doc.date || ''}"></div>
+        <div class="form-group"><label>Теги / Тикер</label><input type="text" id="docTags" value="${escapeHtml(doc.tags || '')}" placeholder="NQ, liquidity…"></div>
+        <div class="form-group"><label>Шаблон</label>
+          <select id="docTpl"><option value="">—</option>${state.templates.map(t=>`<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('')}</select>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="applyDocTpl" style="align-self:flex-end">Применить</button>
+      </div>
+      <div class="editor-body" contenteditable="true" id="docBody" data-placeholder="Текст с поддержкой чек-листов (- [ ])…">${escapeHtml(doc.body || '')}</div>
+      <div class="images-zone" id="docImages">
+        <div>Скриншоты: Ctrl/Cmd+V, drag-and-drop или <label style="color:var(--accent);cursor:pointer">файл<input type="file" accept="image/*" multiple class="hidden" id="docImgInput"></label></div>
+        <div class="images-grid">
+          ${(doc.images||[]).map((src,i)=>`<div class="img-thumb"><img src="${src}"><button class="img-remove" data-idx="${i}">×</button></div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+
+  const saveDoc = () => {
+    doc.title = document.getElementById('docTitle').value;
+    doc.date = document.getElementById('docDate').value;
+    doc.tags = document.getElementById('docTags').value;
+    doc.body = document.getElementById('docBody').innerText;
+    document.getElementById('mainTitle').textContent = doc.title || 'Новый документ';
+    save();
+  };
+  ['docTitle','docDate','docTags'].forEach(id => document.getElementById(id).addEventListener('input', saveDoc));
+  document.getElementById('docBody').addEventListener('input', saveDoc);
+  document.getElementById('docBody').addEventListener('paste', e => handlePasteImages(e, doc, () => openDocEditor(topicId, doc.id)));
+  document.getElementById('applyDocTpl').onclick = () => {
+    const tpl = state.templates.find(t => t.id === document.getElementById('docTpl').value);
+    if (tpl) {
+      doc.body = (doc.body ? doc.body + '\n\n' : '') + tpl.body;
+      save();
+      openDocEditor(topicId, doc.id);
+    }
+  };
+  bindImageZone('docImages', 'docImgInput', doc, () => openDocEditor(topicId, doc.id));
+}
+
+/* ===== TEMPLATES ===== */
+function renderTemplates() {
+  const content = document.getElementById('mainContent');
+  document.getElementById('mainTitle').textContent = 'Шаблоны';
+  document.getElementById('mainActions').innerHTML = `<button class="btn btn-primary" id="btnNewTpl">+ Новый шаблон</button>`;
+  document.getElementById('btnNewTpl').onclick = () => editTemplate(null);
+
+  if (!state.templates.length) {
+    content.innerHTML = `<div class="empty-state"><p>Нет шаблонов</p></div>`;
+    return;
+  }
+  let html = '<div class="templates-grid">';
+  state.templates.forEach(t => {
+    html += `<div class="template-card" data-id="${t.id}">
+      <h3>${escapeHtml(t.name)}</h3>
+      <p>${escapeHtml((t.body || '').slice(0, 120))}…</p>
+    </div>`;
+  });
+  html += '</div>';
+  content.innerHTML = html;
+  content.querySelectorAll('.template-card').forEach(el => {
+    el.onclick = () => editTemplate(el.dataset.id);
+  });
+}
+
+function editTemplate(id) {
+  let tpl = id ? state.templates.find(t => t.id === id) : null;
+  const isNew = !tpl;
+  if (isNew) tpl = { id: uid(), name: '', body: '' };
+
+  openModal(`
+    <h2>${isNew ? 'Новый шаблон' : 'Редактировать шаблон'}</h2>
+    <div class="form-group"><label>Название</label>
+      <input type="text" id="tplName" value="${escapeHtml(tpl.name)}"></div>
+    <div class="form-group"><label>Содержимое</label>
+      <textarea id="tplBody" rows="12" style="width:100%;padding:10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;font-family:var(--mono);font-size:12px;resize:vertical">${escapeHtml(tpl.body)}</textarea></div>
+    <div class="modal-actions">
+      ${!isNew ? `<button class="btn btn-danger" id="delTpl">Удалить</button>` : ''}
+      <button class="btn btn-ghost" onclick="closeModal()">Отмена</button>
+      <button class="btn btn-primary" id="saveTpl">Сохранить</button>
+    </div>
+  `);
+  document.getElementById('saveTpl').onclick = () => {
+    tpl.name = document.getElementById('tplName').value.trim() || 'Без названия';
+    tpl.body = document.getElementById('tplBody').value;
+    if (isNew) state.templates.push(tpl);
+    save(true);
+    closeModal();
+    renderTemplates();
+  };
+  document.getElementById('delTpl')?.addEventListener('click', () => {
+    if (confirm('Удалить шаблон?')) {
+      state.templates = state.templates.filter(t => t.id !== tpl.id);
+      save(true);
+      closeModal();
+      renderTemplates();
+    }
+  });
+}
+
+/* ===== SEARCH ===== */
+function renderSearch() {
+  const q = state.searchQuery;
+  document.getElementById('mainTitle').textContent = `Поиск: «${q}»`;
+  document.getElementById('mainActions').innerHTML = '';
+  const content = document.getElementById('mainContent');
+  const results = [];
+
+  // goals
+  Object.entries(state.goals).forEach(([wid, w]) => {
+    Object.values(w.days || {}).forEach(day => {
+      if ((day.note || '').toLowerCase().includes(q)) {
+        results.push({ type: 'goal', label: `Goals · ${wid}`, text: day.note, action: () => { selectTopic('goals'); openWeekEditor(wid); } });
+      }
+    });
+  });
+  // calendar
+  Object.entries(state.calendar).forEach(([dateKey, day]) => {
+    (day.trades || []).forEach(t => {
+      const hay = `${t.ticker || ''} ${t.body || ''} ${t.r || ''}`.toLowerCase();
+      if (hay.includes(q)) {
+        results.push({ type: 'day', label: `LTF · ${formatDate(dateKey)}`, text: t.ticker || t.body?.slice(0,80), action: () => { selectTopic('ltf'); openDayEditor(dateKey); } });
+      }
+    });
+  });
+  // docs
+  Object.entries(state.docs).forEach(([tid, docs]) => {
+    const topic = state.topics.find(t => t.id === tid);
+    docs.forEach(d => {
+      const hay = `${d.title || ''} ${d.body || ''} ${d.tags || ''}`.toLowerCase();
+      if (hay.includes(q)) {
+        results.push({ type: 'doc', label: `${topic?.name || tid} · ${d.title}`, text: d.body?.slice(0,80), action: () => { selectTopic(tid); openDocEditor(tid, d.id); } });
+      }
+    });
+  });
+  // archive
+  ['failed','best'].forEach(f => {
+    (state.archive[f] || []).forEach(s => {
+      const hay = `${s.title || ''} ${s.body || ''} ${s.ticker || ''}`.toLowerCase();
+      if (hay.includes(q)) {
+        results.push({ type: 'setup', label: `Archive · ${s.title}`, text: s.body?.slice(0,80), action: () => { selectTopic('archive'); state.archiveFolder = f; openSetupEditor(f, s.id); } });
+      }
+    });
+  });
+  // weekly
+  state.weekly.forEach(w => {
+    const hay = `${w.title || ''} ${w.body || ''}`.toLowerCase();
+    if (hay.includes(q)) {
+      results.push({ type: 'weekly', label: w.title, text: w.body?.slice(0,80), action: () => { selectTopic('weekly'); openWeeklyEditor(w.id); } });
+    }
+  });
+
+  if (!results.length) {
+    content.innerHTML = `<div class="empty-state"><p>Ничего не найдено</p></div>`;
+    return;
+  }
+  let html = '<div class="docs-list">';
+  results.forEach((r, i) => {
+    html += `<div class="doc-item" data-idx="${i}">
+      <div class="doc-title">${escapeHtml(r.label)}</div>
+      <div class="text-muted text-sm">${escapeHtml((r.text || '').slice(0, 100))}</div>
+    </div>`;
+  });
+  html += '</div>';
+  content.innerHTML = html;
+  content.querySelectorAll('.doc-item').forEach(el => {
+    el.onclick = () => results[+el.dataset.idx].action();
+  });
+}
+
+/* ---------- PWA ---------- */
+function drawAppIcon(size) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const s = size / 512;
+
+  // Rounded dark background
+  const r = 96 * s;
+  ctx.fillStyle = '#0e0f12';
+  ctx.beginPath();
+  ctx.moveTo(r, 0);
+  ctx.arcTo(size, 0, size, size, r);
+  ctx.arcTo(size, size, 0, size, r);
+  ctx.arcTo(0, size, 0, 0, r);
+  ctx.arcTo(0, 0, size, 0, r);
+  ctx.closePath();
+  ctx.fill();
+
+  // Subtle inner panel
+  ctx.fillStyle = '#14161a';
+  const inset = 36 * s;
+  const ir = 64 * s;
+  ctx.beginPath();
+  ctx.moveTo(inset + ir, inset);
+  ctx.arcTo(size - inset, inset, size - inset, size - inset, ir);
+  ctx.arcTo(size - inset, size - inset, inset, size - inset, ir);
+  ctx.arcTo(inset, size - inset, inset, inset, ir);
+  ctx.arcTo(inset, inset, size - inset, inset, ir);
+  ctx.closePath();
+  ctx.fill();
+
+  // Candlesticks (bullish / bearish mix)
+  const candles = [
+    { x: 110, o: 320, c: 260, h: 240, l: 340, up: true },
+    { x: 170, o: 270, c: 300, h: 250, l: 320, up: false },
+    { x: 230, o: 290, c: 220, h: 200, l: 310, up: true },
+    { x: 290, o: 240, c: 180, h: 160, l: 260, up: true },
+    { x: 350, o: 200, c: 250, h: 180, l: 270, up: false },
+    { x: 410, o: 240, c: 150, h: 130, l: 260, up: true }
+  ];
+  const bodyW = 28 * s;
+  candles.forEach(c => {
+    const x = c.x * s;
+    const o = c.o * s, cl = c.c * s, h = c.h * s, l = c.l * s;
+    ctx.strokeStyle = c.up ? '#34d399' : '#f87171';
+    ctx.fillStyle = c.up ? '#34d399' : '#f87171';
+    ctx.lineWidth = Math.max(2, 3 * s);
+    // wick
+    ctx.beginPath();
+    ctx.moveTo(x, h);
+    ctx.lineTo(x, l);
+    ctx.stroke();
+    // body
+    const top = Math.min(o, cl);
+    const hgt = Math.max(Math.abs(o - cl), 4 * s);
+    ctx.fillRect(x - bodyW / 2, top, bodyW, hgt);
+  });
+
+  // Accent trend line
+  ctx.strokeStyle = '#5b8def';
+  ctx.lineWidth = Math.max(2.5, 4 * s);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(100 * s, 340 * s);
+  ctx.quadraticCurveTo(200 * s, 300 * s, 260 * s, 210 * s);
+  ctx.quadraticCurveTo(320 * s, 140 * s, 420 * s, 145 * s);
+  ctx.stroke();
+
+  // Small glow dot at end of trend
+  ctx.fillStyle = '#5b8def';
+  ctx.beginPath();
+  ctx.arc(420 * s, 145 * s, 7 * s, 0, Math.PI * 2);
+  ctx.fill();
+
+  return canvas.toDataURL('image/png');
+}
+
+function setupPWA() {
+  const icon192 = drawAppIcon(192);
+  const icon512 = drawAppIcon(512);
+
+  // Favicon + Apple touch icon
+  const setIconLink = (rel, sizes, href) => {
+    let el = document.querySelector(`link[rel="${rel}"]${sizes ? `[sizes="${sizes}"]` : ''}`);
+    if (!el) {
+      el = document.createElement('link');
+      el.rel = rel;
+      if (sizes) el.sizes = sizes;
+      document.head.appendChild(el);
+    }
+    el.href = href;
+  };
+  setIconLink('icon', '192x192', icon192);
+  setIconLink('icon', '512x512', icon512);
+  setIconLink('apple-touch-icon', '180x180', drawAppIcon(180));
+
+  const manifest = {
+    name: 'Trading Journal — ICT / Smart Money',
+    short_name: 'My Journal',
+    description: 'Торговый дневник трейдера (ICT / Smart Money)',
+    start_url: './',
+    display: 'standalone',
+    orientation: 'any',
+    background_color: '#0e0f12',
+    theme_color: '#0e0f12',
+    icons: [
+      { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+    ]
+  };
+
+  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  const manifestUrl = URL.createObjectURL(blob);
+  let link = document.querySelector('link[rel="manifest"]');
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = 'manifest';
+    document.head.appendChild(link);
+  }
+  link.href = manifestUrl;
+
+  // Minimal service worker via blob (best-effort)
+  if ('serviceWorker' in navigator) {
+    const swCode = `
+      self.addEventListener('install', e => { self.skipWaiting(); });
+      self.addEventListener('activate', e => { e.waitUntil(clients.claim()); });
+      self.addEventListener('fetch', e => {
+        e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+      });
+    `;
+    try {
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    } catch (e) { /* ignore */ }
+  }
+}
+
+/* ---------- Init ---------- */
+async function init() {
+  await load();
+  renderTopics();
+  setupPWA();
+
+  // Flush pending saves when tab is hidden or page is unloading
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushSave();
+  });
+  window.addEventListener('pagehide', () => { flushSave(); });
+  window.addEventListener('beforeunload', () => { flushSave(); });
+}
+
+init().catch(err => {
+  console.error('Init failed', err);
+  // Still try to render defaults
+  if (!state.topics.length) {
+    state.topics = JSON.parse(JSON.stringify(DEFAULT_TOPICS));
+    state.templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
+  }
+  document.getElementById('workspaceName').textContent = state.workspaceName || 'My Journal';
+  renderTopics();
+  setupPWA();
+});
+
+// Expose some functions for inline handlers
+window.closeModal = closeModal;
+window.openNewWeekModal = openNewWeekModal;
+window.openNewWeeklyModal = openNewWeeklyModal;
+window.openDocEditor = openDocEditor;
+window.openWeekEditor = openWeekEditor;
+window.openDayEditor = openDayEditor;
+window.openSetupEditor = openSetupEditor;
+window.openWeeklyEditor = openWeeklyEditor;
+window.flushSave = flushSave;
+</script>
+</body>
+</html>
